@@ -13,7 +13,7 @@ import software.constructs.Construct;
 
 public class AppStack extends Stack {
 
-    private CfnOutput functionUrl;
+    private final CfnOutput functionUrl;
 
     public AppStack(final Construct scope, final String id) {
         this(scope, id, null);
