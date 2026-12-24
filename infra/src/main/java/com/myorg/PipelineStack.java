@@ -22,7 +22,7 @@ public class PipelineStack extends Stack {
                 .input(CodePipelineSource.connection("denys-tremba/pipeline", "main", ConnectionSourceOptions.builder().connectionArn("arn:aws:codeconnections:eu-north-1:628774668546:connection/942b788d-6658-4523-a727-9efd1b15bf33").build()))
                 .commands(List.of("java --version",
                         "npm install -g aws-cdk",
-                        "mvn verify --projects app --debug --batch-mode --no-transfer-progress ",
+                        "mvn clean verify --projects app --debug --batch-mode --no-transfer-progress ",
                         "cd infra",
                         "cdk synth"))
                 .primaryOutputDirectory("infra/cdk.out")
@@ -37,5 +37,11 @@ public class PipelineStack extends Stack {
                 .envFromCfnOutputs(Map.of("FUNCTION_URL", staging.getAppStack().getFunctionUrl()))
                 .commands(List.of("curl -Ssf $FUNCTION_URL")).build();
         codePipeline.addStage(staging, AddStageOpts.builder().post(List.of(postStaging)).build());
+
+        AppStage prod = new AppStage(this, "Prod", StageProps.builder().build());
+        ManualApprovalStep preProd = ManualApprovalStep.Builder.create("Approve promotion to prod")
+                .comment("Please validate changes")
+                .build();
+        codePipeline.addStage(prod, AddStageOpts.builder().pre(List.of(preProd)).build());
     }
 }
