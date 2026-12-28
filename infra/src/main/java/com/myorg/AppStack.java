@@ -1,10 +1,16 @@
 package com.myorg;
 
 import software.amazon.awscdk.CfnOutput;
+import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.services.cloudwatch.Alarm;
+import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
 import software.amazon.awscdk.services.codebuild.BuildSpec;
 import software.amazon.awscdk.services.codebuild.Project;
+import software.amazon.awscdk.services.codedeploy.LambdaDeploymentConfig;
+import software.amazon.awscdk.services.codedeploy.LambdaDeploymentGroup;
+import software.amazon.awscdk.services.codedeploy.TimeBasedCanaryTrafficRouting;
 import software.amazon.awscdk.services.lambda.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.constructs.Construct;
@@ -31,6 +37,22 @@ public class AppStack extends Stack {
         FunctionUrl functionUrl = function.addFunctionUrl(FunctionUrlOptions.builder().authType(FunctionUrlAuthType.NONE).build());
 
         this.functionUrl = CfnOutput.Builder.create(this, "FunctionUrl").value(functionUrl.getUrl()).build();
+
+        Alias alias = Alias.Builder.create(this, "LiveAlias")
+                .version(function.getCurrentVersion())
+                .build();
+
+        LambdaDeploymentConfig config = LambdaDeploymentConfig.Builder.create(this, "CustomConfig")
+                .trafficRouting(TimeBasedCanaryTrafficRouting.Builder.create()
+                        .interval(Duration.minutes(5))
+                        .percentage(10)
+                        .build())
+                .build();
+
+        LambdaDeploymentGroup deploymentGroup = LambdaDeploymentGroup.Builder.create(this, "BlueGreenDeployment")
+                .alias(alias)
+                .deploymentConfig(config)
+                .build();
     }
 
     public CfnOutput getFunctionUrl() {
