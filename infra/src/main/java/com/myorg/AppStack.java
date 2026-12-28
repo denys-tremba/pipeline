@@ -6,6 +6,8 @@ import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.cloudwatch.Alarm;
 import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
+import software.amazon.awscdk.services.cloudwatch.MetricOptions;
+import software.amazon.awscdk.services.cloudwatch.Stats;
 import software.amazon.awscdk.services.codebuild.BuildSpec;
 import software.amazon.awscdk.services.codebuild.Project;
 import software.amazon.awscdk.services.codedeploy.LambdaDeploymentConfig;
@@ -14,6 +16,8 @@ import software.amazon.awscdk.services.codedeploy.TimeBasedCanaryTrafficRouting;
 import software.amazon.awscdk.services.lambda.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.constructs.Construct;
+
+import java.util.Map;
 // import software.amazon.awscdk.Duration;
 // import software.amazon.awscdk.services.sqs.Queue;
 
@@ -53,6 +57,19 @@ public class AppStack extends Stack {
         LambdaDeploymentGroup deploymentGroup = LambdaDeploymentGroup.Builder.create(this, "BlueGreenDeployment")
                 .alias(alias)
                 .deploymentConfig(config)
+                .build();
+
+        MetricOptions metricOptions = MetricOptions.builder()
+                .period(Duration.minutes(1))
+                .dimensionsMap(Map.of("Resource", function.getFunctionName() + ":" + alias.getAliasName(), "FunctionName", function.getFunctionName()))
+                .statistic(Stats.SUM)
+                .build();
+
+        Alarm alarm = Alarm.Builder.create(this, "DefaultAlarm")
+                .metric(alias.metricErrors(metricOptions))
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_THRESHOLD)
+                .threshold(0)
+                .evaluationPeriods(1)
                 .build();
     }
 
