@@ -17,6 +17,7 @@ import software.amazon.awscdk.services.lambda.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.constructs.Construct;
 
+import java.util.List;
 import java.util.Map;
 // import software.amazon.awscdk.Duration;
 // import software.amazon.awscdk.services.sqs.Queue;
@@ -38,14 +39,15 @@ public class AppStack extends Stack {
                 .handler("com.myorg.App")
                 .build();
 
-        FunctionUrl functionUrl = function.addFunctionUrl(FunctionUrlOptions.builder().authType(FunctionUrlAuthType.NONE).build());
-
-        this.functionUrl = CfnOutput.Builder.create(this, "FunctionUrl").value(functionUrl.getUrl()).build();
 
         Alias alias = Alias.Builder.create(this, "LiveAlias")
                 .version(function.getCurrentVersion())
                 .aliasName("Live")
                 .build();
+
+        FunctionUrl functionUrl = alias.addFunctionUrl(FunctionUrlOptions.builder().authType(FunctionUrlAuthType.NONE).build());
+
+        this.functionUrl = CfnOutput.Builder.create(this, "FunctionUrl").value(functionUrl.getUrl()).build();
 
         LambdaDeploymentConfig config = LambdaDeploymentConfig.Builder.create(this, "CustomConfig")
                 .trafficRouting(TimeBasedCanaryTrafficRouting.Builder.create()
@@ -54,10 +56,6 @@ public class AppStack extends Stack {
                         .build())
                 .build();
 
-        LambdaDeploymentGroup deploymentGroup = LambdaDeploymentGroup.Builder.create(this, "BlueGreenDeployment")
-                .alias(alias)
-                .deploymentConfig(config)
-                .build();
 
         MetricOptions metricOptions = MetricOptions.builder()
                 .period(Duration.minutes(1))
@@ -70,6 +68,12 @@ public class AppStack extends Stack {
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_THRESHOLD)
                 .threshold(0)
                 .evaluationPeriods(1)
+                .build();
+
+        LambdaDeploymentGroup deploymentGroup = LambdaDeploymentGroup.Builder.create(this, "BlueGreenDeployment")
+                .alias(alias)
+                .deploymentConfig(config)
+                .alarms(List.of(alarm))
                 .build();
     }
 
