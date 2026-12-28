@@ -26,6 +26,9 @@ public class App implements RequestHandler<Map<String, Object>, String> {
     public String handleRequest(final Map<String, Object> input, final Context context) {
         LambdaLogger lambdaLogger = context.getLogger();
         lambdaLogger.log("Start to handle request");
+        if (true) {
+            throw new RuntimeException("An intended issue");
+        }
         // TODO: invoking the api call using dynamoDbClient.
         return "alias2";
     }
