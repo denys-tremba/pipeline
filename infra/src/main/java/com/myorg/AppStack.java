@@ -40,6 +40,7 @@ public class AppStack extends Stack {
 
         Alias alias = Alias.Builder.create(this, "LiveAlias")
                 .version(function.getCurrentVersion())
+                .aliasName("Live")
                 .build();
 
         LambdaDeploymentConfig config = LambdaDeploymentConfig.Builder.create(this, "CustomConfig")
