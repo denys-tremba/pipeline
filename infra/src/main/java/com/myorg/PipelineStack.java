@@ -19,7 +19,7 @@ public class PipelineStack extends Stack {
         super(scope, id, props);
         CodeBuildStep synthStep = CodeBuildStep.Builder.create("Synth")
                 .partialBuildSpec(BuildSpec.fromObject(Map.of("phases", Map.of("install", Map.of("runtime-versions", Map.of("java", "corretto21"))))))
-                .input(CodePipelineSource.connection("denys-tremba/pipeline", "main", ConnectionSourceOptions.builder().connectionArn("arn:aws:codeconnections:eu-north-1:628774668546:connection/942b788d-6658-4523-a727-9efd1b15bf33").build()))
+                .input(CodePipelineSource.connection("denys-tremba/pipeline", "main", ConnectionSourceOptions.builder().connectionArn("arn:aws:codeconnections:eu-north-1:628774668546:connection/3116f7a0-4bae-4ef0-8b29-f79e1d96d680").build()))
                 .commands(List.of("java --version",
                         "npm install -g aws-cdk",
                         "mvn clean verify --projects app --debug --batch-mode --no-transfer-progress ",
