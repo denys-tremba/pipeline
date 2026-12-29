@@ -57,6 +57,7 @@ public class AppStack extends Stack {
                 .build();
 
 
+
         MetricOptions metricOptions = MetricOptions.builder()
                 .period(Duration.minutes(1))
                 .dimensionsMap(Map.of("Resource", function.getFunctionName() + ":" + alias.getAliasName(), "FunctionName", function.getFunctionName(), "ExecutedVersion", function.getCurrentVersion().getVersion()))
