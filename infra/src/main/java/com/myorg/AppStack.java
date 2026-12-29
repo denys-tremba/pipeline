@@ -33,10 +33,16 @@ public class AppStack extends Stack {
     public AppStack(final Construct scope, final String id, final StackProps props) {
         super(scope, id, props);
 
+        String commitHash = System.getenv("CODEBUILD_RESOLVED_SOURCE_VERSION");
+        if (commitHash == null || commitHash.isBlank()) {
+            commitHash = "local";
+        }
+
         Function function = Function.Builder.create(this, "DefaultFunction")
                 .runtime(Runtime.JAVA_21)
                 .code(Code.fromAsset("../app/target/app.jar"))
                 .handler("com.myorg.App")
+                .environment(Map.of("COMMIT_HASH", commitHash))
                 .build();
 
 
